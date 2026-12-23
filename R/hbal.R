@@ -2,8 +2,8 @@
 #' @aliases hbal
 #' @description \code{hbal} performs hierarchically regularized entropy balancing 
 #' such that the covariate distributions of the control group match those of the 
-#' treatment group. \code{hbal} automatically expands the covariate space to include
-#' higher order terms and uses cross-validation to select variable penalties for the 
+#' treatment group. \code{hbal} can expand the covariate space to include
+#' higher order terms and can use cross-validation to select variable penalties for the 
 #' balancing conditions.
 #' @usage hbal(data, Treat, X, Y = NULL, w = NULL, 
 #'      X.expand = NULL, X.keep = NULL, expand.degree = 1,
@@ -40,12 +40,13 @@
 #' @param shuffle.treat        whether to use cross-validation on the treated units. Default is \code{TRUE}.
 #' @param exclude              list of covariate name pairs or triplets to be excluded.
 #' @param force                binary indicator of whether to expand covariates when there are too many
-#' @param seed                 random seed passed to \code{set.seed()} at the start
-#'   of the cross-validation when \code{cv = TRUE}. The default, \code{NULL}, leaves
-#'   the random number generator untouched, so repeated cross-validated fits can
-#'   differ. Supply a seed for reproducible results. \code{seed = 94035} was the
-#'   default in hbal 1.2.15 and earlier and reproduces the cross-validated results
-#'   of those versions exactly. Ignored when no cross-validation is run.
+#' @param seed                 random seed passed to \code{set.seed()} at the start of the call.
+#'   It matters when \code{hbal} draws random numbers: for cross-validation
+#'   (\code{cv = TRUE}) and double selection (\code{ds = TRUE}). The default,
+#'   \code{NULL}, leaves the random number generator untouched, so repeated fits of
+#'   those two kinds can differ. Supply a seed for reproducible results.
+#'   \code{seed = 94035} was the default in hbal 1.2.15 and earlier and reproduces
+#'   the cross-validated results of those versions exactly.
 #' @details In the simplest set-up, the user can just pass in \{Treat, X, Y\}. With the
 #' default settings \code{hbal} seeks exact balance on the covariates as supplied: there
 #' is no series expansion (\code{expand.degree = 1}), no double selection
@@ -336,7 +337,8 @@ hbal <- function(
 		names(grouping) <- group.labs[1:length(grouping)]
 		## add level-only covariates
 		if (length(X.levelonly.pos)>0) { 
-			X.sav <- cbind(X.sav, X.tmp[, -c(1:length(X.expand.pos))])
+			# drop = FALSE: a single added column must keep its name
+			X.sav <- cbind(X.sav, X.tmp[, -c(1:length(X.expand.pos)), drop = FALSE])
 			grouping[1] <- grouping[1] + length(X.levelonly.pos)
 		} else {
 			X.sav <- X.tmp
@@ -600,8 +602,13 @@ hbal <- function(
 	grouping[1] <- grouping[1]-1 
 	alpha <- alpha[-1]
 	Covar <- colnames(X.sav)
-	#rename the covar
-	for(i in 1:length(new_names)) Covar <- stringr::str_replace_all(Covar, paste0("\\b",new_names[i], "\\b"), str_trunc(old_names[i], 5, side="right", ellipsis=""))
+	# Restore the caller's covariate names (first five characters). A term is
+	# internal names joined by "."; look all of them up at once, because
+	# replacing one name at a time renames a name that was already restored
+	# (X = c("X2", "X3") came out as "X3", "X3").
+	short_names <- setNames(str_trunc(old_names, 5, side = "right", ellipsis = ""), new_names)
+	Covar <- vapply(strsplit(Covar, ".", fixed = TRUE),
+		function(parts) paste(short_names[parts], collapse = "."), character(1))
 	Covar_nonum <- Covar
 	Covar <- paste(Covar, seq_along(Covar), sep = ".")
 	colnames(X.sav) <- Covar

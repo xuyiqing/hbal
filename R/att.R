@@ -295,6 +295,11 @@ att <- function(
 	  # Estimate est0
 	  XW <- as.matrix(dat[hbalobject$Treatment==0, Covar, drop = FALSE])
 	  XT <- as.matrix(dat[hbalobject$Treatment==1, Covar, drop = FALSE])
+	  # glmnet needs at least two columns; it drops an all-zero one from the fit
+	  if (ncol(XW) == 1) {
+	    XW <- cbind(XW, 0)
+	    XT <- cbind(XT, 0)
+	  }
 	  YW <- as.matrix(dat[hbalobject$Treatment==0, Y, drop = FALSE])
 	  YT <- as.matrix(dat[hbalobject$Treatment==1, Y, drop = FALSE])
 	  lasso.fit <-  glmnet::cv.glmnet(XW, YW, alpha = alpha)
@@ -318,7 +323,7 @@ att <- function(
 	  var.hat <-  est1[2] + est0[2]
 	  df <- df0 + df1
 	  # out
-	  out <- data.frame("Estimate" = tau.hat, "Std. Error" = sqrt(var.hat), "t value" = tau.hat/sqrt(var.hat), "Pr(>|t|)" = 2*stats::pt(-tau.hat/sqrt(var.hat), df = df), "CI Lower" = tau.hat - 1.96 * sqrt(var.hat), "CI Upper" = tau.hat + 1.96 * sqrt(var.hat), "DF" = df)
+	  out <- data.frame("Estimate" = tau.hat, "Std. Error" = sqrt(var.hat), "t value" = tau.hat/sqrt(var.hat), "Pr(>|t|)" = 2*stats::pt(-abs(tau.hat/sqrt(var.hat)), df = df), "CI Lower" = tau.hat - 1.96 * sqrt(var.hat), "CI Upper" = tau.hat + 1.96 * sqrt(var.hat), "DF" = df)
 	  colnames(out) <-  c("Estimate", "Std. Error", "t value", "Pr(>|t|)", "CI Lower", "CI Upper", "DF")
 	  rownames(out) <- Tr	
 	  return(out)

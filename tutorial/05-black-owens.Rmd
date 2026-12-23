@@ -21,7 +21,7 @@ We can estimate the effect of Supreme Court vacancy on judges' rulings while con
 ```{r}
 xvars <- c("judgeJCS", "presDist", "panelDistJCS", "circmed", "sctmed", "coarevtc", "casepub")
 out <- hbal(Treat = 'treatFinal0', X = xvars, Y = 'presIdeoVote', data = contenderJudges,
-            expand.degree = 2, cv = TRUE)
+            expand.degree = 2, cv = TRUE, seed = 94035)
 summary(out)
 att(out)
 ```
