@@ -10,9 +10,11 @@ Bug fixes; no new functions and no change of defaults.
   changed when a constant was added to the outcome. It was reported by a user
   and is now the heteroskedasticity-robust (HC0) standard error of the weighted
   difference in means.
-* hbal(exclude = ) compared the names supplied with internal names, so it did
-  nothing or removed the wrong interactions. Results of calls that use this
+* hbal(exclude = ) compared the names supplied with internal names, so it could
+  do nothing or remove the wrong interactions. Results of calls that use this
   argument can change.
+* hbal(expand.degree = 3) could assign penalties to the wrong group of terms
+  when a term was dropped for collinearity after the expansion.
 * Some covariate labels in the output of hbal() were wrong or empty.
 * att(method = "elnet") stopped with an error when there was one covariate, and
   its p-value was wrong when the estimate was negative.

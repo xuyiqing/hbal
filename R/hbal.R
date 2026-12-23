@@ -202,12 +202,13 @@ hbal <- function(
 	  X.keep <- unname(mapped_list)
 	}
 	# `exclude` is matched against the internal names further down, so translate it
-	# as well. An entry that cannot name an interaction among X is dropped with a
-	# warning, so that it is not ignored silently.
+	# as well. An entry that is not two or three different covariates in X is
+	# dropped with a warning.
 	if (is.null(exclude) == FALSE)
 	{
 	  mapping <- setNames(new_names, X)
-	  usable <- vapply(exclude, function(v) all(v %in% X) && length(unique(v)) > 1, logical(1))
+	  exclude <- lapply(exclude, as.character) # a factor would index by its codes
+	  usable <- vapply(exclude, function(v) all(v %in% X) && length(v) %in% 2:3 && !anyDuplicated(v), logical(1))
 	  if (any(!usable)) {
 	    warning("\"exclude\" needs pairs or triplets of different covariates in \"X\"; ignored: ",
 	      paste(vapply(exclude[!usable], paste, character(1), collapse = " x "), collapse = ", "))
@@ -384,8 +385,10 @@ hbal <- function(
 					paste(colnames(X)[X.bad.pos], collapse = ", "),"\n")}
 			X <- X[, X.good.pos, drop = FALSE]
 			grouping.expand <- grouping.expand[-X.bad.pos]
-			grouping <- as.numeric(table(grouping.expand)) # with grouping names
-			names(grouping) <- names(table(grouping.expand))
+			# count per group in column order; table() on its own sorts the labels
+			group.count <- table(factor(grouping.expand, levels = unique(grouping.expand)))
+			grouping <- as.numeric(group.count)
+			names(grouping) <- names(group.count)
 			# update X.sav
 			X.sav <- X.sav[, X.good.pos, drop = FALSE]
 			# update X.keep.pos

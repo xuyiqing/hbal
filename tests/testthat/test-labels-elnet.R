@@ -1,4 +1,4 @@
-# Fixes in 1.3.1: covariate labels, `exclude`, and method = "elnet" with one covariate or
+# Fixes in 1.3.1: covariate labels, `exclude`, group order, and method = "elnet" with one covariate or
 # a negative estimate.
 
 make_label_data <- function(nms) {
@@ -58,6 +58,9 @@ test_that("exclude follows the names in X", {
 	expect_warning(kept <- terms(c("aa", "bb", "cc"), list(c("aa", "zz"), "bb")),
 				   "ignored: aa x zz, bb")
 	expect_length(kept, 9)
+	expect_warning(terms(c("aa", "bb", "cc"), list(c("aa", "aa", "bb"))), "ignored")
+	# A factor must be read by its labels, not by its codes.
+	expect_false("bb.cc" %in% terms(c("aa", "bb", "cc"), list(factor(c("bb", "cc")))))
 })
 
 test_that("excluding X1 does not touch X10", {
@@ -72,6 +75,20 @@ test_that("excluding X1 does not touch X10", {
 	expect_length(rownames(fit$bal.tab), 64)
 	expect_false("v1.v2" %in% rownames(fit$bal.tab))
 	expect_true("v2.v10" %in% rownames(fit$bal.tab))
+})
+
+test_that("groups keep the column order when a degree-3 term is dropped", {
+	dat <- make_label_data(c("aa", "bb", "z"))
+	set.seed(2)
+	dat$z <- 1 + rbinom(nrow(dat), 1, 0.5) # z^2 is collinear with z
+	pen <- c(0, 1, 2, 3, 4, 5)
+	fit <- suppressMessages(hbal(Treat = "treat", X = c("aa", "bb", "z"), Y = "Y",
+		data = dat, expand.degree = 3, group.alpha = pen, print.level = -1))
+	expect_identical(names(fit$grouping),
+		c("linear", "two-way", "squared", "three-way", "squared*linear", "cubic"))
+	expect_equal(unname(fit$grouping), c(3, 3, 2, 1, 4, 2))
+	pen_of <- setNames(fit$term.penalty, rownames(fit$bal.tab))
+	expect_equal(unname(pen_of[c("z", "aa.z", "bb.bb", "aa.bb.z", "aa.aa.z", "bb.bb.bb")]), pen)
 })
 
 test_that("elnet works with one covariate", {
