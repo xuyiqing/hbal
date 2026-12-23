@@ -20,8 +20,8 @@ CRAN](https://cranlogs.r-pkg.org/badges/grand-total/hbal)](https://www.datascien
 **R** package for implementing hierarchically regularized entropy
 balancing proposed by Xu and Yang (2022). It is suitable for estimating
 average treatment effect on the treated with binary treatments under
-strong ignorability. **hbal** is an extension of entropy balancing: it
-automatically expands the feature space by including higher-order terms
+strong ignorability. **hbal** is an extension of entropy balancing: it can
+expand the feature space by including higher-order terms
 (such as squared and cubic terms and interactions) of covariates and
 then achieves approximate balance on the expanded features using ridge
 penalties with a hierarchical structure.

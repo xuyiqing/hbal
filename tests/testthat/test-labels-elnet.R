@@ -1,4 +1,4 @@
-# Fixes in 1.3.1: covariate labels, and method = "elnet" with one covariate or
+# Fixes in 1.3.1: covariate labels, `exclude`, and method = "elnet" with one covariate or
 # a negative estimate.
 
 make_label_data <- function(nms) {
@@ -45,6 +45,35 @@ test_that("expanding a single covariate names its squared term", {
 	expect_equal(dim(att(fit, method = "lm_lin")), c(1L, 7L))
 })
 
+test_that("exclude follows the names in X", {
+	terms <- function(nms, exclude, ...) {
+		fit <- hbal(Treat = "treat", X = nms, Y = "Y", data = make_label_data(nms),
+					expand.degree = 2, exclude = exclude, print.level = -1, ...)
+		rownames(fit$bal.tab)
+	}
+	expect_false("aa.bb" %in% terms(c("aa", "bb", "cc"), list(c("bb", "aa"))))
+	# Names that look like the internal ones, in another order: only X2.X3 goes.
+	expect_identical(terms(c("X2", "X3", "X1"), list(c("X2", "X3"))),
+					 c("X2", "X3", "X1", "X2.X2", "X3.X3", "X1.X1", "X2.X1", "X3.X1"))
+	expect_warning(kept <- terms(c("aa", "bb", "cc"), list(c("aa", "zz"), "bb")),
+				   "ignored: aa x zz, bb")
+	expect_length(kept, 9)
+})
+
+test_that("excluding X1 does not touch X10", {
+	set.seed(4)
+	n <- 500
+	dat <- as.data.frame(matrix(rnorm(n * 10), n, dimnames = list(NULL, paste0("v", 1:10))))
+	dat$treat <- rbinom(n, 1, plogis(0.4 * dat$v1 - 0.8))
+	dat$Y <- dat$v1 + rnorm(n)
+	fit <- hbal(Treat = "treat", X = paste0("v", 1:10), Y = "Y", data = dat,
+				expand.degree = 2, exclude = list(c("v1", "v2")),
+				group.alpha = c(0, 100, 100), print.level = -1)
+	expect_length(rownames(fit$bal.tab), 64)
+	expect_false("v1.v2" %in% rownames(fit$bal.tab))
+	expect_true("v2.v10" %in% rownames(fit$bal.tab))
+})
+
 test_that("elnet works with one covariate", {
 	dat <- make_label_data(c("aa", "bb", "cc"))
 	fit <- hbal(Treat = "treat", X = "aa", Y = "Y", data = dat,
@@ -56,6 +85,8 @@ test_that("elnet works with one covariate", {
 	# aa is exactly balanced, so an outcome model linear in aa cannot move the
 	# estimate away from the weighted difference in means.
 	expect_equal(out$Estimate, att(fit, dr = FALSE)$Estimate, tolerance = 1e-3)
+	# Two fits, each with an intercept and one slope; the padding is not counted.
+	expect_equal(out$DF, nrow(dat) - 4)
 })
 
 test_that("elnet's p-value is two-sided and does not depend on the sign", {

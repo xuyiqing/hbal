@@ -201,6 +201,20 @@ hbal <- function(
 	  mapped_list <- mapping[match(X.keep, names(mapping))]
 	  X.keep <- unname(mapped_list)
 	}
+	# `exclude` is matched against the internal names further down, so translate it
+	# as well. An entry that cannot name an interaction among X is dropped with a
+	# warning, so that it is not ignored silently.
+	if (is.null(exclude) == FALSE)
+	{
+	  mapping <- setNames(new_names, X)
+	  usable <- vapply(exclude, function(v) all(v %in% X) && length(unique(v)) > 1, logical(1))
+	  if (any(!usable)) {
+	    warning("\"exclude\" needs pairs or triplets of different covariates in \"X\"; ignored: ",
+	      paste(vapply(exclude[!usable], paste, character(1), collapse = " x "), collapse = ", "))
+	  }
+	  exclude <- lapply(exclude[usable], function(v) unname(mapping[v]))
+	  if (length(exclude) == 0) exclude <- NULL
+	}
 	old_names = X
 	X = new_names
 	

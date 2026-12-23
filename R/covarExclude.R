@@ -12,7 +12,8 @@ covarExclude <- function(colname, exclude){
 		drop.name <- exclude[[i]]
 		drop.logical <- rep(NA, length(drop.name))
 		for (k in 1:length(drop.name)){
-			drop.logical[k] <- grepl(drop.name[k], colname)
+			# whole names only: "X1" must not match "X10"
+			drop.logical[k] <- grepl(paste0(".", drop.name[k], "."), paste0(".", colname, "."), fixed = TRUE)
 		}
 		if (sum(drop.logical)==length(drop.logical)){
 			out <- TRUE
