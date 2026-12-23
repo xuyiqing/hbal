@@ -75,6 +75,9 @@ test_that("dr = FALSE: the SE is the sandwich SE of the weighted difference in m
     # estimatr computes the same quantity independently
     hc0 <- att(fit, method = "lm_robust", dr = FALSE, se_type = "HC0")
     expect_equal(se, hc0[["Std. Error"]], tolerance = 1e-8, info = nm)
+    # the returned influence values are centered too and imply the same SE
+    psi <- att(fit, dr = FALSE, displayAll = TRUE)$influence
+    expect_equal(sqrt(sum(psi^2)) / sum(fit$weights[tr]), ref, tolerance = 1e-8, info = nm)
   }
 })
 
