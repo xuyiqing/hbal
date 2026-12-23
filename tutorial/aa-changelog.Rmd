@@ -1,5 +1,9 @@
 # Changelog {#sec-changelog .unnumbered}
 
+## v1.3.1
+
+* `att(dr = FALSE)` with the default `method = "abw"` reported a standard error that changed when a constant was added to the outcome. It is now the heteroskedasticity-robust (HC0) standard error of the weighted difference in means. The t value, p-value, confidence interval and `influence` values change with it; estimates do not. (#16, thanks `@charlescoverdale`)
+
 ## v1.3.0
 
 * **`att()`'s default estimator has changed.** The default is now a cross-fitted, Neyman-orthogonal augmented balancing weights estimator (`method = "abw"`); the previous default is unchanged and available via `att(out, method = "lm_robust")`.

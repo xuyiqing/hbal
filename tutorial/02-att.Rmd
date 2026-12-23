@@ -56,6 +56,8 @@ The three estimators available before version 1.3.0 remain available through the
 
 Additional arguments accepted by `lm_robust()` or `lm_lin()`, such as `se_type` and `clusters`, can be passed to `att()` with those two methods only. The default method does not accept them and stops with an error that points to `method = "lm_robust"` or `"lm_lin"`. Setting `dr = FALSE` drops the outcome model, and every method then returns the same estimate: the difference in weighted means. The default method and `method = "lm_robust"` compute it directly and differ only in how the standard error is computed. `method = "lm_lin"` and `method = "elnet"` are defined only with an outcome model, so with `dr = FALSE` they are estimated as `"lm_robust"` and return its estimate, standard error and degrees of freedom. Before version 1.3.0 those two methods accepted `dr = FALSE` and silently ignored it; version 1.3.0 fixes that. Note that `att(out, dr = FALSE)` now uses the default method, so add `method = "lm_robust"` to reproduce the standard errors from earlier versions.
 
+The standard errors under `dr = FALSE` treat the weights as fixed and ignore that the weights balance the covariates. They can therefore be too large or, when treatment effects vary with the covariates, too small. Use `dr = TRUE` when the standard error matters.
+
 ```{r}
 att(out)
 att(out, method = "lm_robust")
