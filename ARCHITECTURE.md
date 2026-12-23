@@ -293,7 +293,7 @@ graph TD
     FOLDS --> LAMB
     LAMB --> FITS
     FITS --> MOM
-    DRQ -- "FALSE: m_i=0, e_i=Y_i" --> MOM
+    DRQ -- "FALSE: m_i=Ybar0, e_i=Y_i-Ybar0" --> MOM
     MOM --> DAQ
     DAQ -- TRUE --> LIST
     DAQ -- "FALSE (default)" --> TAB
@@ -302,7 +302,7 @@ graph TD
     style MQ fill:#1e90ff,stroke:#1565c0,color:#fff
 ```
 
-> Vertical flowchart, diamonds are decision points. **Two nodes changed this run.** `REN` is where PR #7's defect lived: the rename picked columns by `%in%` in data-frame order while the new names were built in user `X` order, and could collide with a column that was not being renamed. `MQ` now sees a `method` that `dr = FALSE` may have rewritten to `lm_robust` for `lm_lin` and `elnet`, so the `LEG` arm returns the weighted difference in means for those two instead of silently fitting the outcome model anyway. Everything between them is untouched, and a 26-element fixture across three object shapes is `identical()` before and after under both estimatr versions. The one thing this chart does not show is that the `CVAL` box draws random numbers: a `cv = TRUE` fit without an explicit `seed` is not reproducible run to run. The `abw` half of the chart was built by run `2026-09-16-orthogonal-att`. The legacy node stands for the whole pre-1.3.0 path: `lm_robust()`/`lm_lin()` fit -> `tidy()` -> `.att_tidy_select()` -> 1x7 data.frame, or the raw fit object under `displayAll = TRUE`; `elnet` builds its own 1x7 data.frame. `dr = FALSE` under `abw` skips folds, penalty, and fits entirely and plugs `m_i = 0`, `e_i = Y_i` into the same moment formula, which reduces to the weighted difference in means with the matching sandwich standard error.
+> Vertical flowchart, diamonds are decision points. **Two nodes changed this run.** `REN` is where PR #7's defect lived: the rename picked columns by `%in%` in data-frame order while the new names were built in user `X` order, and could collide with a column that was not being renamed. `MQ` now sees a `method` that `dr = FALSE` may have rewritten to `lm_robust` for `lm_lin` and `elnet`, so the `LEG` arm returns the weighted difference in means for those two instead of silently fitting the outcome model anyway. Everything between them is untouched, and a 26-element fixture across three object shapes is `identical()` before and after under both estimatr versions. The one thing this chart does not show is that the `CVAL` box draws random numbers: a `cv = TRUE` fit without an explicit `seed` is not reproducible run to run. The `abw` half of the chart was built by run `2026-09-16-orthogonal-att`. The legacy node stands for the whole pre-1.3.0 path: `lm_robust()`/`lm_lin()` fit -> `tidy()` -> `.att_tidy_select()` -> 1x7 data.frame, or the raw fit object under `displayAll = TRUE`; `elnet` builds its own 1x7 data.frame. `dr = FALSE` under `abw` skips folds, penalty, and fits entirely and plugs `m_i = Ybar0`, `e_i = Y_i - Ybar0` (`Ybar0` the weighted control mean) into the same moment formula, which reduces to the weighted difference in means with its HC0 sandwich standard error.
 
 ### The `abw` estimator in one paragraph
 
