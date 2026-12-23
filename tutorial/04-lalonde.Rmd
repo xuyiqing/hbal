@@ -21,10 +21,11 @@ summary(hbal.out)
 att(hbal.out)
 ```
 
-Next, we add higher-order terms. The confidence intervals of both estimates cover the experimental benchmark (~$1800). As a result of cross-validation, no penalty is imposed on the linear and squared terms.  Note that `exclude=list(c("educ", "nodegr"))` removes the nonsensical interaction between `educ` and `nodegr`.
+Next, we add higher-order terms. The confidence intervals of both estimates cover the experimental benchmark (~$1800). As a result of cross-validation, no penalty is imposed on the linear terms and almost none on the squared terms.  Note that `exclude=list(c("educ", "nodegr"))` removes the nonsensical interaction between `educ` and `nodegr`.
 ```{r}
 hbal.full.out <- hbal(Treat = 'nsw', X = xvars, Y = 're78', data = lalonde, 
-                      expand.degree = 2, cv = TRUE, exclude=list(c("educ", "nodegr")))
+                      expand.degree = 2, cv = TRUE, seed = 94035,
+                      exclude=list(c("educ", "nodegr")))
 summary(hbal.full.out)
 att(hbal.full.out)
 ```

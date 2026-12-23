@@ -1,5 +1,12 @@
 # hbal 1.3.1
 1. `att(dr = FALSE)` with the default `method = "abw"` reported a standard error that changed when a constant was added to the outcome. It is now the heteroskedasticity-robust (HC0) standard error of the weighted difference in means. The t value, p-value, confidence interval and `influence` values change with it; estimates do not. (#16, thanks `@charlescoverdale`)
+2. `hbal()` compared `exclude` with its internal covariate names (`X1`, `X2`, ...) instead of the names in `X`. Unless the covariates carried those names in that order, the excluded interactions stayed in, or the wrong ones were removed; with ten or more covariates, excluding `X1` also matched `X10`. `exclude` now follows the names in `X`, so results of calls that use it can change. An entry that is not two or three different covariates in `X` is ignored with a warning. `covarExpand()` also matches whole names now.
+3. `hbal()` with `expand.degree = 3` mixed up the covariate groups when a term was dropped for collinearity after the expansion, for example with a binary covariate coded 1 and 2. Group labels were wrong, and with `cv = TRUE` or `group.alpha` the penalties went to the wrong terms, so results of those calls can change.
+4. `hbal()` labelled several covariates with the same name when they were themselves named like `X2` and `X3` (`X = c("X2", "X3")` gave `X3` twice in `bal.tab`, `mat` and the balance plot). Each covariate now keeps its own label. Weights and estimates do not change.
+5. `hbal()` left the added term without a name when `X.expand` gave a single covariate and `expand.degree = 2`; `att()` then stopped with an error for `method = "lm_robust"` and `method = "lm_lin"`. The term is now named like any other.
+6. `att(method = "elnet")` now works with a single covariate; it stopped with an error before.
+7. `att(method = "elnet")` reported a p-value above 1 whenever the estimate was negative. Estimates, standard errors and confidence intervals do not change.
+8. `?hbal` no longer prints its description twice, and it and the package description now say that series expansion and cross-validation are options, not defaults. `?hbal` also says that `seed` applies to double selection (`ds = TRUE`).
 
 # hbal 1.3.0
 1. **`att()`'s default estimator has changed.** The default is now a cross-fitted, Neyman-orthogonal augmented balancing weights estimator (`method = "abw"`); the previous default is unchanged and available via `att(out, method = "lm_robust")`.

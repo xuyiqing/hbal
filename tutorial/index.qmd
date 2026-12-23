@@ -2,7 +2,7 @@
 
 This manual serves as a user guide for the **hbal** package in R, which implements hierarchically regularized entropy balancing. For the technical details, see @XuYang2022.
 
-**hbal** is suitable for estimating the average treatment effect on the treated (ATT) with a binary treatment under strong ignorability. It is an extension of entropy balancing: it automatically expands the covariate space to include higher-order terms (squared and cubic terms and interactions), then seeks approximate balance on the expanded covariates using ridge penalties with a hierarchical structure, chosen by cross-validation.
+**hbal** is suitable for estimating the average treatment effect on the treated (ATT) with a binary treatment under strong ignorability. It is an extension of entropy balancing: it can expand the covariate space to include higher-order terms (squared and cubic terms and interactions), then seeks approximate balance on the expanded covariates using ridge penalties with a hierarchical structure, chosen by cross-validation.
 
 ## Installation
 

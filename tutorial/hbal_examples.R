@@ -134,7 +134,8 @@ dat <- data.frame(D = D, X1 = X1, X2 = X2, X3 = X3, Y = y)
 
 ## -----------------------------------------------------------------------------
 out <- hbal(Treat = 'D', X = c('X1', 'X2'),  Y = 'Y', data = dat, 
-            expand.degree = 3, cv = TRUE, group.exact = c(1, 1, 0, 0, 0))
+            expand.degree = 3, cv = TRUE, group.exact = c(1, 1, 0, 0, 0),
+            seed = 94035)
 summary(out)
 
 
@@ -152,7 +153,7 @@ summary(out)
 
 ## -----------------------------------------------------------------------------
 out <- hbal(Treat = 'D', X = c('X1', 'X2', 'X3'),  Y = 'Y', data = dat, 
-            expand.degree = 3, ds = TRUE) 
+            expand.degree = 3, ds = TRUE, seed = 94035)
 summary(out)
 att(out)
 
@@ -183,7 +184,8 @@ att(hbal.out)
 
 ## -----------------------------------------------------------------------------
 hbal.full.out <- hbal(Treat = 'nsw', X = xvars, Y = 're78', data = lalonde, 
-                      expand.degree = 2, cv = TRUE, exclude=list(c("educ", "nodegr")))
+                      expand.degree = 2, cv = TRUE, seed = 94035,
+                      exclude=list(c("educ", "nodegr")))
 summary(hbal.full.out)
 att(hbal.full.out)
 
@@ -208,7 +210,7 @@ str(contenderJudges)
 ## -----------------------------------------------------------------------------
 xvars <- c("judgeJCS", "presDist", "panelDistJCS", "circmed", "sctmed", "coarevtc", "casepub")
 out <- hbal(Treat = 'treatFinal0', X = xvars, Y = 'presIdeoVote', data = contenderJudges,
-            expand.degree = 2, cv = TRUE)
+            expand.degree = 2, cv = TRUE, seed = 94035)
 summary(out)
 att(out)
 

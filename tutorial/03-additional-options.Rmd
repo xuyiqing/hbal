@@ -21,7 +21,8 @@ Users can manually control which group of covariates to be exactly balanced and 
 For example, we can ask `hbal()` to achieve exact balance on the linear terms and two-way interactions and approximate balance for the rest:
 ```{r}
 out <- hbal(Treat = 'D', X = c('X1', 'X2'),  Y = 'Y', data = dat, 
-            expand.degree = 3, cv = TRUE, group.exact = c(1, 1, 0, 0, 0))
+            expand.degree = 3, cv = TRUE, group.exact = c(1, 1, 0, 0, 0),
+            seed = 94035)
 summary(out)
 ```
 
@@ -46,7 +47,7 @@ summary(out)
 Performing serial expansion on many covariates can result in a prohibitive number of covariates that need to be balanced on. In such cases, users many want to reduce the number of covariates by using the double selection method by @belloni2014inference. This screens the expanded covariates and only keeps those that are predictive for the treatment assignment or the outcome. Users can enable double selection by setting `ds = TRUE`. In the following case, almost all the higher-order terms except `X1*X2` and `X2*X3` are screened out by the double selection procedure.
 ```{r}
 out <- hbal(Treat = 'D', X = c('X1', 'X2', 'X3'),  Y = 'Y', data = dat, 
-            expand.degree = 3, ds = TRUE) 
+            expand.degree = 3, ds = TRUE, seed = 94035)
 summary(out)
 att(out)
 ```
