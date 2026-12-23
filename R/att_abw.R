@@ -26,8 +26,9 @@
 #   psi_i = w_i T_i (Y_i - m_i - tau) - gamma_i (1 - T_i) e_i
 # Variance (the bread d/dtau sum_i psi_i = -W1 is a known constant)
 #   V = sum_i psi_i^2 / W1^2
-# dr = FALSE sets m_i = 0 and e_i = Y_i in the same formulas, which reduces
-# tau to the weighted difference in means with the matching sandwich variance.
+# dr = FALSE sets m_i = Ybar0 and e_i = Y_i - Ybar0 in the same formulas, with
+# Ybar0 = sum_{T_i=0} gamma_i Y_i / W1 the weighted control mean, which reduces
+# tau to the weighted difference in means with its HC0 sandwich variance.
 #
 # Outcome model (every fit, full sample and each fold): weighted ridge
 # regression of Y on the columns of X, each column standardized with the
@@ -351,8 +352,12 @@
 		                 rank_full = fit_full$rank)
 		K_used <- K
 	} else {
-		m_hat <- rep(0, n1)
-		e_hat <- Y_co
+		# Intercept-only outcome model: the weighted control mean. It cancels in tau
+		# and centers the control terms of psi, so the SE does not depend on the
+		# level of Y (issue #16).
+		mu0 <- sum(gamma * Y_co) / sum(gamma)
+		m_hat <- rep(mu0, n1)
+		e_hat <- Y_co - mu0
 		nuisance <- list(coef_full = NULL, coef_folds = list(), rank_full = NA_integer_)
 		K_used <- NA_integer_
 	}

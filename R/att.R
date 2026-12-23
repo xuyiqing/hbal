@@ -74,9 +74,15 @@
 #'   the variance estimate is \eqn{\sum_i \psi_i^2 / W_1^2}{sum_i psi_i^2 / W1^2}, treating
 #'   the weights and the outcome fit as fixed; p-values and the 95 percent confidence
 #'   interval use a t distribution with \eqn{n - 1} degrees of freedom. With
-#'   \code{dr = FALSE} the outcome model is dropped (\eqn{\hat{m}_i = 0}{m_i = 0},
-#'   \eqn{\hat{e}_i = Y_i}{e_i = Y_i}) and the same formulas give the weighted difference
-#'   in means. Fold assignment is deterministic: repeated calls with the same
+#'   \code{dr = FALSE} the outcome model is reduced to an intercept, the weighted
+#'   control mean \eqn{\bar{Y}_0 = \sum_{T_i = 0} \gamma_i Y_i / W_1}{Ybar0 = sum_{T=0} gamma_i Y_i / W1}
+#'   (\eqn{\hat{m}_i = \bar{Y}_0}{m_i = Ybar0}, \eqn{\hat{e}_i = Y_i - \bar{Y}_0}{e_i = Y_i - Ybar0}),
+#'   and the same formulas give the weighted difference in means and its
+#'   heteroskedasticity-robust (HC0) standard error. That standard error treats the
+#'   weights as fixed and ignores that they balance the covariates, so it can be too
+#'   large or, when treatment effects vary with the covariates, too small; use
+#'   \code{dr = TRUE} when the standard error matters.
+#'   Fold assignment is deterministic: repeated calls with the same
 #'   \code{seed} (including \code{NULL}) return identical results. If the
 #'   entropy-balancing weights of \code{hbalobject} did not converge
 #'   (\code{hbalobject$converged} is \code{FALSE}), \code{att} issues a warning for

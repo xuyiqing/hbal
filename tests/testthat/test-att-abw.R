@@ -50,6 +50,50 @@ test_that("dr = FALSE reduces to the weighted difference in means", {
   expect_equal(att(out, dr = FALSE)$Estimate, ref, tolerance = 1e-8)
 })
 
+# GitHub issue #16 (Charles Coverdale): with dr = FALSE the control terms of the
+# influence function were not centered, so the SE depended on the level of Y.
+test_that("dr = FALSE: the SE is the sandwich SE of the weighted difference in means", {
+  set.seed(16)
+  n <- 300
+  x1 <- rnorm(n); x2 <- rnorm(n)
+  dat <- data.frame(Tr = rbinom(n, 1, plogis(0.5 * x1 - 0.5)), x1 = x1, x2 = x2,
+                    bw = runif(n, 0.5, 2))
+  dat$Y <- 5 + x1 + 0.5 * x2 + 0.5 * dat$Tr + rnorm(n)
+  fits <- list(
+    unit_base_weights = hbal(Treat = "Tr", X = c("x1", "x2"), Y = "Y", data = dat,
+                             expand.degree = 1, print.level = -1),
+    base_weights = hbal(Treat = "Tr", X = c("x1", "x2"), Y = "Y", w = "bw", data = dat,
+                        expand.degree = 1, print.level = -1))
+  for (nm in names(fits)) {
+    fit <- fits[[nm]]
+    tr <- fit$Treatment == 1
+    arm_var <- function(y, w) sum(w^2 * (y - sum(w * y) / sum(w))^2) / sum(w)^2
+    ref <- sqrt(arm_var(fit$Outcome[tr], fit$weights[tr]) +
+                arm_var(fit$Outcome[!tr], fit$weights[!tr]))
+    se <- att(fit, dr = FALSE)[["Std. Error"]]
+    expect_equal(se, ref, tolerance = 1e-8, info = nm)
+    # estimatr computes the same quantity independently
+    hc0 <- att(fit, method = "lm_robust", dr = FALSE, se_type = "HC0")
+    expect_equal(se, hc0[["Std. Error"]], tolerance = 1e-8, info = nm)
+    # the returned influence values are centered too and imply the same SE
+    psi <- att(fit, dr = FALSE, displayAll = TRUE)$influence
+    expect_equal(sqrt(sum(psi^2)) / sum(fit$weights[tr]), ref, tolerance = 1e-8, info = nm)
+  }
+})
+
+test_that("adding a constant to the outcome changes neither the estimate nor the SE", {
+  for (dr in c(FALSE, TRUE)) {
+    base <- att(out, dr = dr)
+    for (shift in c(-50, 10, 1000)) {
+      shifted <- out
+      shifted$Outcome <- shifted$Outcome + shift
+      res <- att(shifted, dr = dr)
+      expect_equal(res$Estimate, base$Estimate, tolerance = 1e-6)
+      expect_equal(res[["Std. Error"]], base[["Std. Error"]], tolerance = 1e-6)
+    }
+  }
+})
+
 test_that("closed-form agreement under exact balance and no cross-fitting", {
   # n0 = 10 < 4p = 12 guarantees the K = 1 fallback, so the exact-balance
   # collapse of the augmented estimator onto the weighted difference in means

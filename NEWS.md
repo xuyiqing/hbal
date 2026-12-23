@@ -1,3 +1,6 @@
+# hbal 1.3.1
+1. `att(dr = FALSE)` with the default `method = "abw"` reported a standard error that changed when a constant was added to the outcome. It is now the heteroskedasticity-robust (HC0) standard error of the weighted difference in means. The t value, p-value, confidence interval and `influence` values change with it; estimates do not. (#16, thanks `@charlescoverdale`)
+
 # hbal 1.3.0
 1. **`att()`'s default estimator has changed.** The default is now a cross-fitted, Neyman-orthogonal augmented balancing weights estimator (`method = "abw"`); the previous default is unchanged and available via `att(out, method = "lm_robust")`.
 2. The `"abw"` outcome model is a ridge regression on the standardized columns of `mat`; its penalty is chosen once from the control sample by generalized cross-validation on a fixed grid with a cap on effective degrees of freedom (deterministic, no random numbers).
