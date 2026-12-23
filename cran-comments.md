@@ -18,6 +18,8 @@ Bug fixes; no new functions and no change of defaults.
 * Some covariate labels in the output of hbal() were wrong or empty.
 * att(method = "elnet") stopped with an error when there was one covariate, and
   its p-value was wrong when the estimate was negative.
+* The compiled code now calls R_forceSymbols(dll, TRUE), in response to the
+  NOTE on native routine registration on r-devel-linux-x86_64-fedora-clang.
 * The help page ?hbal no longer prints its description twice, and the
   Description field now says that series expansion and cross-validation are
   options rather than defaults.
@@ -28,7 +30,7 @@ Bug fixes; no new functions and no change of defaults.
   the test suite was also run with 'estimatr' 1.0.6
 * GitHub Actions: ubuntu-latest (R-devel, R-release, R-oldrel-1),
   windows-latest (R-release), macOS-latest (R-release)
-* win-builder (R-devel): OK
+* win-builder (R-devel): TODO
 
 ## R CMD check results
 

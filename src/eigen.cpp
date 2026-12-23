@@ -325,3 +325,9 @@ List hb (Eigen::VectorXd tr_total, // Ntr * 1
     return(out) ;
 
 }
+
+// Allow .Call() only through registered symbol objects, not character strings
+// [[Rcpp::init]]
+void hbal_force_symbols(DllInfo *dll) {
+    R_forceSymbols(dll, TRUE);
+}
