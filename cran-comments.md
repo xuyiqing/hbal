@@ -30,7 +30,7 @@ Bug fixes; no new functions and no change of defaults.
   the test suite was also run with 'estimatr' 1.0.6
 * GitHub Actions: ubuntu-latest (R-devel, R-release, R-oldrel-1),
   windows-latest (R-release), macOS-latest (R-release)
-* win-builder (R-devel): TODO
+* win-builder (R-devel): OK
 
 ## R CMD check results
 
